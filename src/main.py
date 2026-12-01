@@ -13,6 +13,8 @@ from src.context.scene_detection import SceneDetector
 from src.continuous_recognition.segmenter import SignSegmenter, accept_prediction
 from src.continuous_recognition.sentence_manager import SentenceManager
 from src.fusion.task_fusion import TaskFusion
+from src.intent.config import load_intent_config
+from src.intent.reasoner import IntentReasoner
 
 
 # Draw one line of overlay text.
@@ -33,6 +35,14 @@ def fuse_sentence(sentence, fusion, scene_detector):
           f"context needed: {fused['task']['context_needed']}")
     return fused
 
+# Decide what the fused sentence means, print it, and return the result.
+def interpret(reasoner, fused):
+    result = reasoner.reason(fused)
+    print(f"intent: {result['intent']} ({result['confidence']:.2f}) | "
+          f"confirm: {result['needs_confirmation']} | {result['sentence']}")
+    if result["confirmation_question"]:
+        print(f"ask: {result['confirmation_question']}")
+    return result
 
 def main():
     config = load_config()
@@ -46,6 +56,7 @@ def main():
     segmenter = SignSegmenter(config)
     sentence = SentenceManager(config["paths"]["sentence_log"])
     fusion = TaskFusion(config)
+    reasoner = IntentReasoner(load_intent_config())
 
     camera = cv2.VideoCapture(0)
     if not camera.isOpened():
@@ -57,7 +68,11 @@ def main():
     preview = ("--", 0.0)          # live guess while signing
     last_result = "waiting for a sign"
     fused = None                   # latest fused record, for the overlay
-
+    frame_count = 0
+    preview = ("--", 0.0)          # live guess while signing
+    last_result = "waiting for a sign"
+    fused = None                   # latest fused record, for the overlay
+    intent_result = None
     try:
         while True:
             success, frame = camera.read()
@@ -111,7 +126,10 @@ def main():
                 and not segmenter.signing
                 and segmenter.idle_for(now) >= motion_cfg["sentence_pause_seconds"]
             ):
-                fused = fuse_sentence(sentence, fusion, scene_detector) or fused
+                new_fused = fuse_sentence(sentence, fusion, scene_detector)
+                if new_fused:
+                    fused = new_fused
+                    intent_result = interpret(reasoner, new_fused)
 
             state = f"SIGNING ({segmenter.length} frames)" if segmenter.signing else "IDLE"
             state_color = (0, 165, 255) if segmenter.signing else (200, 200, 200)
@@ -129,6 +147,16 @@ def main():
                 put_text(frame, f"Fused: {' '.join(fused['gesture']['gloss'])} "
                                 f"[{fused['gesture']['level']}]", 280, (255, 200, 0), 0.5)
 
+
+            if intent_result:
+                put_text(frame, f"Intent: {intent_result['intent']} "
+                                f"({intent_result['confidence']:.2f})", 315, (0, 255, 0), 0.5)
+                if intent_result["sentence"]:
+                    put_text(frame, f"Says: {intent_result['sentence']}", 345, (0, 255, 0), 0.5)
+                if intent_result["confirmation_question"]:
+                    put_text(frame, f"Ask: {intent_result['confirmation_question']}", 375, (0, 165, 255), 0.5)
+                    
+                    
             put_text(frame, f"Sentence: {sentence.display()}", frame.shape[0] - 30,
                      (0, 255, 255), 0.65)
 
@@ -136,16 +164,20 @@ def main():
             key = cv2.waitKey(1) & 0xFF
 
             if key == ord("q"):
-                fuse_sentence(sentence, fusion, scene_detector)
+                last = fuse_sentence(sentence, fusion, scene_detector)
+                if last:
+                    interpret(reasoner, last)
                 break
 
             if key == ord(" "):
                 segmenter.reset()
                 sentence.reset()
+                reasoner.reset()
                 preview = ("--", 0.0)
                 last_result = "cleared"
                 fused = None
-
+                intent_result = None
+                
     finally:
         camera.release()
         extractor.close()

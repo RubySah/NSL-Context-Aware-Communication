@@ -74,7 +74,7 @@ class TaskFusion:
             },
         }
 
-    # Write the JSON atomically so a reader never sees a half-written file.
+    # Write the latest JSON atomically, and append every sentence to a history file.
     def save(self, fused):
         try:
             self.json_path.parent.mkdir(parents=True, exist_ok=True)
@@ -82,5 +82,9 @@ class TaskFusion:
             with temp.open("w", encoding="utf-8") as file:
                 json.dump(fused, file, indent=2)
             os.replace(temp, self.json_path)
+
+            history = self.json_path.with_name("fusion_history.jsonl")
+            with history.open("a", encoding="utf-8") as file:
+                file.write(json.dumps(fused) + "\n")
         except OSError:
             pass

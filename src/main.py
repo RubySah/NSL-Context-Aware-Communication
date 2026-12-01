@@ -71,7 +71,7 @@ def main():
             features, _, results = extractor.extract(frame)
             frame = visualizer.draw(frame, results)
 
-            clip = segmenter.update(features, now)
+            clips = segmenter.update(features, now)
 
             # Live preview on the partial clip: shown on screen, never committed.
             if (
@@ -83,8 +83,9 @@ def main():
                 if guess:
                     preview = (guess["label"], guess["confidence"])
 
-            # A finished clip is classified once and committed only if clearly confident.
-            if clip is not None:
+                    
+            # Each finished clip is classified once and committed only if clearly confident.
+            for clip in clips:
                 result = predictor.predict(clip)
                 word, info = accept_prediction(
                     result, rec["accept_confidence"], rec["min_margin"]
@@ -92,7 +93,7 @@ def main():
 
                 top3 = ", ".join(f"{n} {s:.0f}%" for n, s in result["top3"]) if result else "-"
                 print(f"clip of {len(clip)} frames -> {top3} -> "
-                      f"{'COMMIT ' + word if word else 'rejected: ' + info}")
+                    f"{'COMMIT ' + word if word else 'rejected: ' + info}")
 
                 if word:
                     sentence.commit(
@@ -104,6 +105,28 @@ def main():
                 else:
                     last_result = f"rejected: {info}"
                 preview = ("--", 0.0)
+
+                # # A finished clip is classified once and committed only if clearly confident.
+                # if clip is not None:
+                #     result = predictor.predict(clip)
+                #     word, info = accept_prediction(
+                #         result, rec["accept_confidence"], rec["min_margin"]
+                #     )
+
+                #     top3 = ", ".join(f"{n} {s:.0f}%" for n, s in result["top3"]) if result else "-"
+                #     print(f"clip of {len(clip)} frames -> {top3} -> "
+                #         f"{'COMMIT ' + word if word else 'rejected: ' + info}")
+
+                # if word:
+                #     sentence.commit(
+                #         word,
+                #         result["top3"][0][1] / 100,
+                #         [(n, s / 100) for n, s in result["top3"][1:]],
+                #     )
+                #     last_result = f"{word} ({info})"
+                # else:
+                #     last_result = f"rejected: {info}"
+                # preview = ("--", 0.0)
 
             # A long pause with no motion ends the sentence and triggers fusion.
             if (

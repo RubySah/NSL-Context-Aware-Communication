@@ -1,5 +1,5 @@
 {
-  "environment": "classroom / library",
-  "environment_confidence": 0.68,
+  "environment": "hospital / clinic",
+  "environment_confidence": 0.67,
   "visual_context": []
 }

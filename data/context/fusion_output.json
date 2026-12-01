@@ -1,34 +1,68 @@
 {
-  "timestamp": "2026-11-27T12:39:08",
+  "timestamp": "2026-12-01T18:11:32",
   "gesture": {
     "gloss": [
-      "Home"
+      "Friday",
+      "Monday",
+      "Monday"
     ],
     "words": [
       {
-        "word": "Home",
-        "confidence": 0.96,
+        "word": "Friday",
+        "confidence": 0.97,
         "level": "high",
         "alternatives": [
           {
-            "word": "Nurse",
+            "word": "Go",
             "confidence": 0.01
           },
           {
-            "word": "Strong",
+            "word": "Monday",
             "confidence": 0.0
+          }
+        ],
+        "domain": "general"
+      },
+      {
+        "word": "Monday",
+        "confidence": 0.71,
+        "level": "medium",
+        "alternatives": [
+          {
+            "word": "Friday",
+            "confidence": 0.1
+          },
+          {
+            "word": "Saturday",
+            "confidence": 0.07
+          }
+        ],
+        "domain": "general"
+      },
+      {
+        "word": "Monday",
+        "confidence": 0.75,
+        "level": "medium",
+        "alternatives": [
+          {
+            "word": "Yes",
+            "confidence": 0.07
+          },
+          {
+            "word": "Yesterday",
+            "confidence": 0.05
           }
         ],
         "domain": "general"
       }
     ],
-    "mean_confidence": 0.96,
-    "min_confidence": 0.96,
-    "level": "high"
+    "mean_confidence": 0.81,
+    "min_confidence": 0.71,
+    "level": "medium"
   },
   "context": {
     "environment": "classroom / library",
-    "confidence": 0.71,
+    "confidence": 0.51,
     "domain": "education",
     "reliable": true
   },

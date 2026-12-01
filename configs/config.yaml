@@ -25,21 +25,25 @@ recognition:
   min_frames: 10            # shorter clips are discarded as noise
   max_frames: 90            # force-classify a clip this long (must be <= project.fixed_length)
   preroll_frames: 5         # frames kept from before motion started
-  tail_frames: 5            # still frames kept after the last motion
+  tail_frames: 8            # still frames kept after the last motion
   preview_interval: 6       # live guess every N frames (display only, never commits)
   accept_confidence: 0.50   # tune on validation data
   min_margin: 0.20          # top-1 must beat top-2 by this much
+  noise_confidence: 0.20    # below this a clip is dropped as noise
 
 motion:
-  velocity_threshold: 0.002
+  velocity_threshold: 0.0028
   start_frames: 3           # moving frames needed...
   start_window: 3           # ...out of this many recent frames
   smoothing: 0.5
   require_raised_hands: true
   use_hip_line: false       # true = use hip position as the resting line when hips are visible
   rest_line: 0.95            # wrist y (0 = top, 1 = bottom) below which a hand counts as resting
-  word_pause_seconds: 0.3
+  word_pause_seconds: 0.2
   sentence_pause_seconds: 1.2
+  valley_speed: 0.004        # speed below this counts as a slow-down between signs
+  valley_frames: 2           # slow-down must last this many frames to be a cut point
+  split_min_length: 40       # only try to split clips at least this long
 
 context:
   model: ViT-B/32

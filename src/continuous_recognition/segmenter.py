@@ -32,6 +32,11 @@ class SignSegmenter:
         self.rest_line = mot["rest_line"]
         self.word_pause = mot["word_pause_seconds"]
 
+        self.valley_speed = mot.get("valley_speed", 0.004)
+        self.valley_frames = mot.get("valley_frames", 2)
+        self.split_min_length = mot.get("split_min_length", 2 * self.min_frames + self.valley_frames)
+        self.preroll_speeds = deque(maxlen=rec["preroll_frames"])
+
         self.discarded = 0
         self.reset()
 
@@ -43,13 +48,17 @@ class SignSegmenter:
         self.seen = [False, False]      # debug: hands detected in the last frame
         self.raised = [False, False]    # debug: hands counted as raised
         self.last_motion_time = time.monotonic()
+        self.hold = False        # True after an early commit, until the sign ends
+        self.slow_run = 0
 
     # Drop the segment in progress but keep motion tracking state.
     def _clear_segment(self):
         self.signing = False
         self.frames = []
+        self.speeds = []                  # hand speed of each frame in the segment
         self.preroll.clear()
-        self.recent = deque(maxlen=self.start_window)   # moving flags of the last few frames
+        self.preroll_speeds.clear()
+        self.recent = deque(maxlen=self.start_window)
         self.last_motion_idx = 0
 
     @property
@@ -119,24 +128,86 @@ class SignSegmenter:
         if paused or len(self.frames) >= self.max_frames:
             return self._finish()
         return None
+    
+    # Feed one frame; returns a list of finished clips (usually empty or one).
+    def update(self, features, now):
+        raised = self._raised_hands(features)
+        self.raised = raised
+        moving = any(raised) and self._speed(features, raised) > self.velocity_threshold
+        self.prev = features
 
-    # Trim trailing stillness, drop clips that are too short, return the rest.
+        if moving:
+            self.last_motion_time = now
+
+        if not self.signing:
+            self.preroll.append(features)
+            self.preroll_speeds.append(self.speed)
+            self.recent.append(moving)
+            if sum(self.recent) >= self.start_frames:
+                self.signing = True
+                self.frames = list(self.preroll)
+                self.speeds = list(self.preroll_speeds)
+                self.last_motion_idx = len(self.frames) - 1
+            return []
+
+        self.frames.append(features)
+        self.speeds.append(self.speed)
+        if moving:
+            self.last_motion_idx = len(self.frames) - 1
+
+        paused = now - self.last_motion_time >= self.word_pause
+        if paused or len(self.frames) >= self.max_frames:
+            return self._finish()
+        return []
+
+    # Trim trailing stillness, split back-to-back signs, drop clips that are too short.
     def _finish(self):
         end = min(len(self.frames), self.last_motion_idx + 1 + self.tail_frames)
         segment = np.asarray(self.frames[:end], dtype=np.float32)
+        speeds = self.speeds[:end]
         self._clear_segment()
 
-        if len(segment) < self.min_frames:
-            self.discarded += 1
-            return None
-        return segment
+        clips = []
+        for piece in self._split_at_valleys(segment, speeds):
+            if len(piece) < self.min_frames:
+                self.discarded += 1
+            else:
+                clips.append(piece)
+        return clips
+
+    # Cut a long clip where speed dips for a few frames, so two signs become two clips.
+    def _split_at_valleys(self, segment, speeds):
+        n = len(segment)
+        if n < self.split_min_length:
+            return [segment]
+
+        slow = np.asarray(speeds) < self.valley_speed
+        cuts, last, i = [], 0, 0
+        while i < n:
+            if not slow[i]:
+                i += 1
+                continue
+            j = i
+            while j < n and slow[j]:
+                j += 1
+            mid = (i + j) // 2
+            # Both sides of the cut must be long enough to be a sign.
+            if j - i >= self.valley_frames and mid - last >= self.min_frames and n - mid >= self.min_frames:
+                cuts.append(mid)
+                last = mid
+            i = j
+
+        if cuts:
+            print(f"split {n}-frame clip at frames {cuts}")
+        edges = [0] + cuts + [n]
+        return [segment[a:b] for a, b in zip(edges[:-1], edges[1:])]
 
 
 # Accept a segment prediction only if it is confident and clearly ahead of the runner-up.
 def accept_prediction(result, min_confidence, min_margin):
     if result is None:
         return None, "no prediction"
-
+    
     top = result["top3"]
     confidence = top[0][1] / 100
     margin = confidence - top[1][1] / 100 if len(top) > 1 else confidence

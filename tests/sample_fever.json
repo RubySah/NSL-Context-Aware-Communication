@@ -1,0 +1,11 @@
+{
+  "gesture": {
+    "gloss": ["I or Me", "Fever"],
+    "words": [
+      {"word": "I or Me", "confidence": 0.90, "level": "high", "alternatives": [], "domain": "general"},
+      {"word": "Fever", "confidence": 0.85, "level": "high", "alternatives": [], "domain": "medical"}
+    ],
+    "level": "high"
+  },
+  "context": {"environment": "hospital / clinic", "confidence": 0.80, "domain": "medical", "reliable": true}
+}

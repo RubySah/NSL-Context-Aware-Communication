@@ -1,0 +1,47 @@
+# configs/intent.yaml
+# Intent reasoning settings. At integration, paste this whole `intent:` section into the
+# shared configs/config.yaml. Every number is a STARTER value, tuned later with the test set.
+
+intent:
+  # Base weight of one sign's vote, by its strength in knowledge.py.
+  # S = can decide an intent alone, W = needs a partner word, - = detail only (must be 0).
+  strength_base:
+    "S": 1.0
+    "W": 0.5
+    "-": 0.0
+
+  # Extra score added when the combination pattern of the same name matches.
+  pattern_bonus:
+    P1_who_symptom: 0.3
+    P2_doctor_come: 0.7    
+    P3_symptom_treatment: 0.5
+    P4_question_target: 0.3
+    P5_who_move_place: 0.3
+    P6_who_need: 0.2
+    P7_who_quality: 0.3
+    P8_help_medical: 0.5
+    P9_ambulance_action: 0.5
+    P10_who_activity: 0.3
+
+  # Context may help only if the gesture level is not "high", OR the top two intents
+  # are closer than close_gap, OR the best score is below confirm_confidence.
+  # Scenes with domain "general" never give a nudge.
+  context:
+    scene_nudge: 0.15
+    object_nudge: 0.10
+    memory_nudge: 0.15
+    close_gap: 0.20
+
+  thresholds:
+    min_score: 0.55                    # normal intent below this -> UNCLEAR
+    min_score_emergency: 0.25          # emergency intent below this -> UNCLEAR (lower bar to activate)
+    min_score_medical: 0.40            # medical intents (complaint, care request) below this -> UNCLEAR
+    confirm_confidence: 0.70           # confidence below this -> ask for confirmation
+    confirm_gap: 0.20                  # lead over the runner-up below this -> ask for confirmation
+    confirm_emergency_confidence: 0.90 # emergency below this -> ask (higher bar to proceed silently)
+
+  memory:
+    full_weight_seconds: 60    # a record counts fully for this long
+    zero_weight_seconds: 300   # ...then fades linearly to zero at this age
+    recent_min_weight: 0.30    # "recent" means weight >= this (about 228 s with these numbers)
+    max_records: 200           # safety cap on the list; oldest are dropped first

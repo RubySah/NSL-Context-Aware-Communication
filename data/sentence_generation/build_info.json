@@ -1,0 +1,129 @@
+{
+  "built_at": "2026-12-05T19:47:31",
+  "seed": 42,
+  "min_rows": 500,
+  "max_rows": 1300,
+  "slot_order": [
+    "who",
+    "symptom",
+    "care",
+    "action",
+    "place",
+    "when",
+    "question_type",
+    "quality",
+    "thing"
+  ],
+  "total_rows": 12026,
+  "per_intent": {
+    "MEDICAL_COMPLAINT": {
+      "inputs": 450,
+      "possible_rows": 2149,
+      "target_rows": 1300,
+      "rows": 1300,
+      "unique_rows": 1300,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "MEDICAL_CARE_REQUEST": {
+      "inputs": 963,
+      "possible_rows": 8218,
+      "target_rows": 1300,
+      "rows": 1300,
+      "unique_rows": 1300,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "EMERGENCY_HELP": {
+      "inputs": 632,
+      "possible_rows": 12693,
+      "target_rows": 1300,
+      "rows": 1300,
+      "unique_rows": 1300,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "GENERAL_HELP": {
+      "inputs": 180,
+      "possible_rows": 1683,
+      "target_rows": 1300,
+      "rows": 1300,
+      "unique_rows": 1300,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "ASK_INFORMATION": {
+      "inputs": 43,
+      "possible_rows": 651,
+      "target_rows": 1300,
+      "rows": 651,
+      "unique_rows": 651,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "MOVEMENT_DIRECTION": {
+      "inputs": 472,
+      "possible_rows": 1688,
+      "target_rows": 1300,
+      "rows": 1300,
+      "unique_rows": 1300,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "BASIC_NEED": {
+      "inputs": 180,
+      "possible_rows": 1467,
+      "target_rows": 1300,
+      "rows": 1300,
+      "unique_rows": 1300,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "ACTIVITY": {
+      "inputs": 300,
+      "possible_rows": 1365,
+      "target_rows": 1300,
+      "rows": 1300,
+      "unique_rows": 1300,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "EXPRESS_STATE": {
+      "inputs": 180,
+      "possible_rows": 675,
+      "target_rows": 1300,
+      "rows": 675,
+      "unique_rows": 675,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    },
+    "GREETING": {
+      "inputs": 1,
+      "possible_rows": 7,
+      "target_rows": 500,
+      "rows": 500,
+      "unique_rows": 7,
+      "repeated_rows": 493,
+      "dropped_by_keyword_check": 0
+    },
+    "ANSWER_YES_NO": {
+      "inputs": 2,
+      "possible_rows": 8,
+      "target_rows": 500,
+      "rows": 500,
+      "unique_rows": 8,
+      "repeated_rows": 492,
+      "dropped_by_keyword_check": 0
+    },
+    "UNCLEAR": {
+      "inputs": 600,
+      "possible_rows": 600,
+      "target_rows": 600,
+      "rows": 600,
+      "unique_rows": 600,
+      "repeated_rows": 0,
+      "dropped_by_keyword_check": 0
+    }
+  },
+  "signs_not_used": []
+}

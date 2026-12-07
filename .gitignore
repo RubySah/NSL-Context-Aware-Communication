@@ -77,3 +77,9 @@ dist/
 # NumPy generated files
 *.npy
 *.npz
+
+
+models/sentence_generator/
+logs/
+__pycache__/
+*.pyc

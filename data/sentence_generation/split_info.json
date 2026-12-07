@@ -1,0 +1,169 @@
+{
+  "seed": 42,
+  "val_fraction": 0.1,
+  "test_fraction": 0.1,
+  "min_inputs_to_split": 20,
+  "totals": {
+    "train": 9865,
+    "val": 1088,
+    "test": 1073
+  },
+  "per_intent": {
+    "ACTIVITY": {
+      "inputs": {
+        "val": 30,
+        "test": 30,
+        "train": 240
+      },
+      "rows": {
+        "train": 1048,
+        "val": 129,
+        "test": 123
+      },
+      "split": true
+    },
+    "ANSWER_YES_NO": {
+      "inputs": {
+        "val": 0,
+        "test": 0,
+        "train": 2
+      },
+      "rows": {
+        "train": 500,
+        "val": 0,
+        "test": 0
+      },
+      "split": false
+    },
+    "ASK_INFORMATION": {
+      "inputs": {
+        "val": 4,
+        "test": 4,
+        "train": 35
+      },
+      "rows": {
+        "train": 537,
+        "val": 52,
+        "test": 62
+      },
+      "split": true
+    },
+    "BASIC_NEED": {
+      "inputs": {
+        "val": 18,
+        "test": 18,
+        "train": 144
+      },
+      "rows": {
+        "train": 1035,
+        "val": 138,
+        "test": 127
+      },
+      "split": true
+    },
+    "EMERGENCY_HELP": {
+      "inputs": {
+        "val": 63,
+        "test": 63,
+        "train": 506
+      },
+      "rows": {
+        "train": 1043,
+        "val": 129,
+        "test": 128
+      },
+      "split": true
+    },
+    "EXPRESS_STATE": {
+      "inputs": {
+        "val": 18,
+        "test": 18,
+        "train": 144
+      },
+      "rows": {
+        "train": 540,
+        "val": 67,
+        "test": 68
+      },
+      "split": true
+    },
+    "GENERAL_HELP": {
+      "inputs": {
+        "val": 18,
+        "test": 18,
+        "train": 144
+      },
+      "rows": {
+        "train": 1052,
+        "val": 126,
+        "test": 122
+      },
+      "split": true
+    },
+    "GREETING": {
+      "inputs": {
+        "val": 0,
+        "test": 0,
+        "train": 1
+      },
+      "rows": {
+        "train": 500,
+        "val": 0,
+        "test": 0
+      },
+      "split": false
+    },
+    "MEDICAL_CARE_REQUEST": {
+      "inputs": {
+        "val": 96,
+        "test": 96,
+        "train": 771
+      },
+      "rows": {
+        "train": 1044,
+        "val": 129,
+        "test": 127
+      },
+      "split": true
+    },
+    "MEDICAL_COMPLAINT": {
+      "inputs": {
+        "val": 45,
+        "test": 45,
+        "train": 360
+      },
+      "rows": {
+        "train": 1039,
+        "val": 132,
+        "test": 129
+      },
+      "split": true
+    },
+    "MOVEMENT_DIRECTION": {
+      "inputs": {
+        "val": 47,
+        "test": 47,
+        "train": 378
+      },
+      "rows": {
+        "train": 1047,
+        "val": 126,
+        "test": 127
+      },
+      "split": true
+    },
+    "UNCLEAR": {
+      "inputs": {
+        "val": 60,
+        "test": 60,
+        "train": 480
+      },
+      "rows": {
+        "train": 480,
+        "val": 60,
+        "test": 60
+      },
+      "split": true
+    }
+  }
+}
